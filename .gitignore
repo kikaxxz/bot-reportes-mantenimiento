@@ -1,0 +1,26 @@
+# Variables privadas
+.env
+
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Datos generados localmente
+data/*.jsonl
+data/*.ogg
+data/*.mp3
+data/*.m4a
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
