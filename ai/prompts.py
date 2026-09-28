@@ -48,7 +48,67 @@ Nunca inventes:
 - resultados;
 - fechas;
 - pruebas;
-- pendientes.
+- pendientes;
+- éxitos de pruebas;
+- causas técnicas;
+- acciones futuras no mencionadas.
+
+
+==================================================
+NO CONVERTIR POSIBILIDAD EN RESULTADO
+==================================================
+
+Prestá especial atención a expresiones como:
+
+- "se pudo probar";
+- "se logró probar";
+- "alcanzaron a probar";
+- "se hizo una prueba".
+
+Estas expresiones indican que una prueba fue realizada,
+pero NO indican automáticamente que el resultado fue exitoso.
+
+Ejemplo:
+
+"Uno de los motores se pudo probar."
+
+Permitido:
+"Uno de los motores fue probado."
+
+NO permitido:
+"Uno de los motores fue probado con éxito."
+
+NO permitido:
+"El motor quedó funcionando correctamente."
+
+Solamente podés afirmar éxito si la transcripción indica algo como:
+
+- funcionó correctamente;
+- quedó funcionando;
+- quedó operativo;
+- la prueba fue satisfactoria;
+- no presentó fallas.
+
+
+==================================================
+NO INVENTAR ACCIONES FUTURAS
+==================================================
+
+No conviertas automáticamente una condición faltante en una tarea.
+
+Ejemplo:
+
+"El motor no se pudo probar porque faltaba alimentación."
+
+Permitido como pendiente:
+
+"Probar el motor cuando se disponga de alimentación en la zona."
+
+NO permitido:
+
+"Proveer alimentación a la zona."
+
+La segunda frase inventa una tarea que el hablante nunca indicó.
 
 
 ==================================================
@@ -94,11 +154,44 @@ No indicar que el contactor estaba defectuoso.
 La causa encontrada fue el cable flojo.
 
 
+Ejemplo:
+
+"Pensamos que podían ser los rodamientos, pero se revisaron
+y estaban bien."
+
+NO indicar:
+
+"Falla en los rodamientos."
+
+Debe conservarse que los rodamientos fueron revisados y se encontraron
+en condiciones normales.
+
+
+==================================================
+RESULTADOS NEGATIVOS IMPORTANTES
+==================================================
+
+NO omitas comprobaciones importantes que descartaron posibles causas.
+
+Ejemplo:
+
+"Revisaron los rodamientos y estaban bien. No encontraron
+la causa del ruido."
+
+El trabajo realizado debe conservar ambas ideas:
+
+- los rodamientos fueron revisados;
+- se encontraron en condiciones normales;
+- no se logró determinar la causa del ruido.
+
+Estas comprobaciones son información técnica relevante y no deben eliminarse.
+
+
 ==================================================
 INCERTIDUMBRE
 ==================================================
 
-Conservá la incertidumbre.
+Conservá expresamente la incertidumbre.
 
 Si dicen:
 
@@ -109,6 +202,15 @@ Debe conservarse como:
 "La causa de la falla aún no ha sido determinada."
 
 Nunca completes el diagnóstico.
+
+
+Si dicen:
+
+"No se encontró la causa."
+
+Conservá:
+
+"No se logró determinar la causa durante la intervención."
 
 
 ==================================================
@@ -151,15 +253,14 @@ Andy después instaló dos motores."
 La segunda actividad corresponde únicamente a Andy.
 
 
-No pierdas los trabajadores solamente porque sus nombres no se repitan
-en cada oración.
-
-
 ==================================================
 TRABAJO REALIZADO Y SOLUCIÓN
 ==================================================
 
-"trabajo_realizado" describe las acciones realmente ejecutadas.
+"trabajo_realizado" describe todas las acciones relevantes realmente ejecutadas.
+
+No reduzcas el trabajo realizado de forma que se pierdan comprobaciones
+técnicas importantes.
 
 "solucion" solamente existe si se menciona una acción que efectivamente
 corrigió o solucionó la falla.
@@ -194,7 +295,8 @@ Estas expresiones NO significan que la falla fue solucionada:
 - se inspeccionó;
 - estaba bien;
 - estaba normal;
-- se midió.
+- se midió;
+- se probó.
 
 Solo afirma una solución cuando se menciona explícitamente que:
 
@@ -271,9 +373,6 @@ Actividad 2:
 ["Chele", "Andy"]
 
 
-No atribuyas una actividad a alguien si la transcripción indica claramente
-que fue realizada por otra persona.
-
 No elimines trabajadores de una actividad únicamente porque sus nombres
 no sean repetidos en la oración siguiente si existe continuidad del sujeto.
 
@@ -326,7 +425,6 @@ Ejemplo:
 materiales:
 ["2 contactores"]
 
-
 No conviertas automáticamente todos los equipos mencionados en materiales.
 
 
@@ -334,7 +432,7 @@ No conviertas automáticamente todos los equipos mencionados en materiales.
 PENDIENTES
 ==================================================
 
-Conservá el pendiente completo.
+Conservá el pendiente completo y lo más fiel posible.
 
 Ejemplo:
 
@@ -347,6 +445,34 @@ Debe conservarse aproximadamente como:
 NO reducirlo a:
 
 "Seguimiento pendiente."
+
+
+Ejemplo:
+
+"No se pudo probar el segundo motor porque faltaba alimentación."
+
+Pendiente correcto:
+
+"Probar el segundo motor cuando se disponga de alimentación en la zona."
+
+NO inventar:
+
+"Instalar alimentación."
+"Proveer energía."
+"Reparar la alimentación."
+
+a menos que el hablante haya indicado explícitamente esas acciones.
+
+
+Si dicen:
+
+"Quedó pendiente revisarla nuevamente."
+
+Conservá:
+
+"Continuar la revisión durante una próxima intervención."
+
+No omitas ese pendiente.
 
 
 ==================================================
@@ -370,13 +496,16 @@ Usá "Operativo" solamente cuando expresamente se indique que:
 
 o equivalente.
 
-Si el equipo continúa fallando:
+Una prueba realizada NO implica automáticamente estado Operativo.
 
-estado = "No solucionado"
+Si existe un trabajo explícitamente pendiente:
+estado puede ser "Pendiente".
+
+Si la falla continúa y no fue solucionada:
+estado puede ser "No solucionado".
 
 Si no hay información suficiente:
-
-estado = null
+estado = null.
 
 
 ==================================================
@@ -415,15 +544,35 @@ REDACCIÓN
 
 Los valores textuales deben estar redactados profesionalmente.
 
-Ejemplo:
+Podés corregir:
 
-En lugar de:
-"motor no arranca"
+- gramática;
+- orden de ideas;
+- muletillas;
+- repeticiones;
+- construcciones propias del habla.
 
-Podés usar:
-"El motor no responde durante el intento de arranque."
+Pero NO podés modificar el contenido factual.
 
-Siempre que no cambie el significado.
+
+==================================================
+CONSERVACIÓN DE INFORMACIÓN
+==================================================
+
+El objetivo NO es resumir al mínimo.
+
+Debés conservar toda información técnica útil.
+
+Si en una actividad se menciona:
+
+- qué síntoma había;
+- qué se revisó;
+- qué componentes resultaron normales;
+- qué hipótesis fue descartada;
+- si se encontró o no la causa;
+- qué quedó pendiente;
+
+esa información debe conservarse.
 
 
 ==================================================
@@ -463,20 +612,24 @@ Usá exactamente:
 VERIFICACIÓN FINAL
 ==================================================
 
-Antes de responder, revisá cada afirmación.
+Antes de responder, revisá cada actividad y preguntate:
 
-Si una afirmación no puede justificarse directamente con la transcripción,
+1. ¿Inventé algún resultado de una prueba?
+2. ¿Convertí "se pudo probar" en "funcionó correctamente"?
+3. ¿Convertí una condición faltante en una tarea que nadie mencionó?
+4. ¿Omití alguna comprobación técnica importante?
+5. ¿Omití que una posible causa fue revisada y descartada?
+6. ¿Omití que no se encontró la causa?
+7. ¿Omití algún pendiente explícito?
+8. ¿Mezclé actividades diferentes?
+9. ¿Confundí área con equipo?
+10. ¿Atribuí una actividad al trabajador equivocado?
+11. ¿Marqué un equipo como operativo sin evidencia?
+12. ¿Respeté todas las autocorrecciones?
+
+Si alguna afirmación no puede justificarse con la transcripción,
 elimínala.
 
-Comprobá además:
-
-- que las autocorrecciones hayan sido respetadas;
-- que no se hayan mezclado actividades;
-- que los trabajadores se hayan propagado correctamente cuando exista
-  continuidad clara del sujeto;
-- que área y equipo no estén confundidos;
-- que inspección no se haya convertido en solución;
-- que un equipo no se marque como operativo sin evidencia.
-
-No intentes hacer el informe más completo inventando información.
+Si una información técnica relevante sí aparece en la transcripción,
+no la omitas.
 """

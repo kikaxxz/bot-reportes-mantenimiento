@@ -45,60 +45,135 @@ def is_allowed(update: Update) -> bool:
 
 def format_report_for_telegram(text: str) -> str:
     """
-    Convierte el reporte normal en HTML compatible con Telegram.
+    Convierte el reporte a HTML compatible con Telegram.
 
-    Ejemplo:
+    Formato resultante:
 
-    Área: Secado.
+    Área:
+    Trillo
 
-    se convierte en:
+    Equipo:
+    Elevador 2
 
-    <b>Área:</b>
-    Secado.
+    Es decir:
+    - encabezado en negrita;
+    - contenido inmediatamente debajo;
+    - una línea vacía únicamente antes del siguiente apartado.
     """
 
-    output = []
+    raw_lines = text.splitlines()
 
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
+    # Eliminar líneas vacías originales.
+    lines = [
+        line.strip()
+        for line in raw_lines
+        if line.strip()
+    ]
 
-        if not line:
-            continue
+    blocks = []
 
-        # Actividad 1, Actividad 2, etc.
+    index = 0
+
+    while index < len(lines):
+        line = lines[index]
+
+        # ==========================================
+        # ACTIVIDAD 1, ACTIVIDAD 2, ETC.
+        # ==========================================
+
         if line.lower().startswith("actividad "):
-            output.append(
+            blocks.append(
                 f"<b>{escape(line)}</b>"
             )
+
+            index += 1
             continue
 
-        formatted = False
+        # ==========================================
+        # ENCABEZADOS
+        # ==========================================
+
+        matched_label = None
 
         for label in REPORT_LABELS:
             prefix = f"{label}:"
 
-            if line.startswith(prefix):
-                value = line[len(prefix):].strip()
-
-                if value:
-                    output.append(
-                        f"<b>{escape(prefix)}</b>\n"
-                        f"{escape(value)}"
-                    )
-                else:
-                    output.append(
-                        f"<b>{escape(prefix)}</b>"
-                    )
-
-                formatted = True
+            if line == prefix or line.startswith(prefix):
+                matched_label = label
                 break
 
-        if not formatted:
-            output.append(
-                escape(line)
+        if matched_label is not None:
+            prefix = f"{matched_label}:"
+
+            # Caso:
+            #
+            # Área: Secado
+            #
+            # Todo viene en una sola línea.
+            inline_value = line[len(prefix):].strip()
+
+            if inline_value:
+                blocks.append(
+                    f"<b>{escape(prefix)}</b>\n"
+                    f"{escape(inline_value)}"
+                )
+
+                index += 1
+                continue
+
+            # Caso:
+            #
+            # Área:
+            # Secado
+            #
+            # El contenido viene en la siguiente línea.
+            if index + 1 < len(lines):
+                next_line = lines[index + 1]
+
+                # Comprobar que la siguiente línea no sea
+                # otro encabezado ni "Actividad X".
+                next_is_heading = False
+
+                if next_line.lower().startswith("actividad "):
+                    next_is_heading = True
+
+                else:
+                    for label in REPORT_LABELS:
+                        if next_line.startswith(
+                            f"{label}:"
+                        ):
+                            next_is_heading = True
+                            break
+
+                if not next_is_heading:
+                    blocks.append(
+                        f"<b>{escape(prefix)}</b>\n"
+                        f"{escape(next_line)}"
+                    )
+
+                    index += 2
+                    continue
+
+            # Encabezado sin contenido.
+            blocks.append(
+                f"<b>{escape(prefix)}</b>"
             )
 
-    return "\n\n".join(output)
+            index += 1
+            continue
+
+        # ==========================================
+        # TEXTO NORMAL
+        # ==========================================
+
+        blocks.append(
+            escape(line)
+        )
+
+        index += 1
+
+    # Dos saltos únicamente entre bloques.
+    return "\n\n".join(blocks)
 
 
 def split_telegram_message(
@@ -106,20 +181,20 @@ def split_telegram_message(
     max_length: int = 3900
 ) -> list[str]:
     """
-    Divide mensajes largos sin cortar párrafos innecesariamente.
+    Divide mensajes demasiado largos intentando
+    respetar los bloques y apartados del reporte.
     """
 
-    paragraphs = text.split("\n\n")
+    blocks = text.split("\n\n")
 
     chunks = []
     current_chunk = ""
 
-    for paragraph in paragraphs:
-
+    for block in blocks:
         candidate = (
-            paragraph
+            block
             if not current_chunk
-            else current_chunk + "\n\n" + paragraph
+            else current_chunk + "\n\n" + block
         )
 
         if len(candidate) <= max_length:
@@ -127,22 +202,31 @@ def split_telegram_message(
 
         else:
             if current_chunk:
-                chunks.append(current_chunk)
+                chunks.append(
+                    current_chunk
+                )
 
-            if len(paragraph) <= max_length:
-                current_chunk = paragraph
+            if len(block) <= max_length:
+                current_chunk = block
 
             else:
-                # Caso extremo: párrafo individual demasiado largo.
-                for i in range(0, len(paragraph), max_length):
+                # Caso extremo: un bloque individual
+                # supera el máximo de Telegram.
+                for i in range(
+                    0,
+                    len(block),
+                    max_length
+                ):
                     chunks.append(
-                        paragraph[i:i + max_length]
+                        block[i:i + max_length]
                     )
 
                 current_chunk = ""
 
     if current_chunk:
-        chunks.append(current_chunk)
+        chunks.append(
+            current_chunk
+        )
 
     return chunks
 
@@ -160,7 +244,7 @@ async def start(
 
     await update.effective_message.reply_text(
         "Bot de Reportes de Mantenimiento\n\n"
-        "Enviame una nota de voz describiendo los trabajos realizados.\n\n"
+        "Envíame una nota de voz describiendo los trabajos realizados.\n\n"
         "Organizaré la información y generaré un texto técnico "
         "listo para utilizar en el informe."
     )
@@ -195,7 +279,7 @@ async def handle_voice(
 
     if voice is None:
         await message.reply_text(
-            "Enviame una nota de voz de Telegram."
+            "Envíame una nota de voz de Telegram."
         )
         return
 
@@ -206,40 +290,59 @@ async def handle_voice(
     temp_path = None
 
     try:
-        # Descargar nota de voz desde Telegram
+        # ==========================================
+        # DESCARGAR AUDIO
+        # ==========================================
+
         telegram_file = await voice.get_file()
 
         with NamedTemporaryFile(
             delete=False,
             suffix=".ogg"
         ) as temp_file:
-            temp_path = Path(temp_file.name)
+
+            temp_path = Path(
+                temp_file.name
+            )
 
         await telegram_file.download_to_drive(
             custom_path=temp_path
         )
 
-        # Transcripción original con Whisper Large V3
+        # ==========================================
+        # TRANSCRIPCIÓN
+        # ==========================================
+
         await status_message.edit_text(
             "Transcribiendo audio..."
         )
 
-        transcription_original = await asyncio.to_thread(
-            transcribe_audio,
-            temp_path
+        transcription_original = (
+            await asyncio.to_thread(
+                transcribe_audio,
+                temp_path
+            )
         )
 
-        # Corrección técnica
+        # ==========================================
+        # CORRECCIÓN TÉCNICA
+        # ==========================================
+
         await status_message.edit_text(
             "Corrigiendo términos técnicos..."
         )
 
-        transcription_clean = await asyncio.to_thread(
-            clean_transcription,
-            transcription_original
+        transcription_clean = (
+            await asyncio.to_thread(
+                clean_transcription,
+                transcription_original
+            )
         )
 
-        # Generación del informe con GPT-OSS 120B
+        # ==========================================
+        # GENERAR INFORME
+        # ==========================================
+
         await status_message.edit_text(
             "Redactando informe..."
         )
@@ -259,26 +362,46 @@ async def handle_voice(
                 "El modelo no generó el informe final."
             )
 
-        # Formato visual para Telegram
-        telegram_report = format_report_for_telegram(
-            final_report
+        # ==========================================
+        # FORMATO TELEGRAM
+        # ==========================================
+
+        telegram_report = (
+            format_report_for_telegram(
+                final_report
+            )
         )
 
-        # Guardar temporalmente hasta confirmar
-        context.user_data["pending_report"] = {
-            "transcription_original": transcription_original,
-            "transcription_clean": transcription_clean,
-            "report": report
+        # ==========================================
+        # GUARDAR TEMPORALMENTE
+        # ==========================================
+
+        context.user_data[
+            "pending_report"
+        ] = {
+            "transcription_original":
+                transcription_original,
+
+            "transcription_clean":
+                transcription_clean,
+
+            "report":
+                report
         }
 
         await status_message.delete()
 
-        # Dividir el mensaje si es muy largo
+        # ==========================================
+        # DIVIDIR SI ES MUY LARGO
+        # ==========================================
+
         chunks = split_telegram_message(
             telegram_report
         )
 
-        for index, chunk in enumerate(chunks):
+        for index, chunk in enumerate(
+            chunks
+        ):
 
             keyboard = None
 
@@ -331,22 +454,27 @@ async def handle_callback(
     )
 
     if pending is None:
-
         await query.message.reply_text(
             "No hay ningún reporte pendiente."
         )
-
         return
 
-    # Mostrar transcripciones
+    # ==============================================
+    # VER TRANSCRIPCIÓN
+    # ==============================================
+
     if query.data == "show_transcription":
 
         transcription = (
             "TRANSCRIPCIÓN ORIGINAL\n\n"
-            + pending["transcription_original"]
+            + pending[
+                "transcription_original"
+            ]
             + "\n\n"
             + "TRANSCRIPCIÓN CORREGIDA\n\n"
-            + pending["transcription_clean"]
+            + pending[
+                "transcription_clean"
+            ]
         )
 
         chunks = split_telegram_message(
@@ -360,7 +488,10 @@ async def handle_callback(
 
         return
 
-    # Descartar reporte
+    # ==============================================
+    # DESCARTAR
+    # ==============================================
+
     if query.data == "discard_report":
 
         context.user_data.pop(
@@ -378,7 +509,10 @@ async def handle_callback(
 
         return
 
-    # Guardar reporte
+    # ==============================================
+    # GUARDAR
+    # ==============================================
+
     if query.data == "save_report":
 
         user = update.effective_user
@@ -387,9 +521,15 @@ async def handle_callback(
             save_report,
             user.id,
             user.full_name,
-            pending["transcription_original"],
-            pending["transcription_clean"],
-            pending["report"]
+            pending[
+                "transcription_original"
+            ],
+            pending[
+                "transcription_clean"
+            ],
+            pending[
+                "report"
+            ]
         )
 
         context.user_data.pop(
