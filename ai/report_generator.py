@@ -24,7 +24,10 @@ def get_nicaragua_date():
     ).date()
 
 
-def format_date(date_value: str | None) -> str | None:
+def format_date(
+    date_value: str | None
+) -> str | None:
+
     if not date_value:
         return None
 
@@ -42,12 +45,57 @@ def format_date(date_value: str | None) -> str | None:
         return date_value
 
 
-def join_names(names: list[str]) -> str:
-    clean_names = [
-        str(name).strip()
-        for name in names
-        if str(name).strip()
-    ]
+def normalize_names(
+    names: list[str]
+) -> list[str]:
+
+    result = []
+
+    for name in names:
+        clean_name = str(
+            name
+        ).strip()
+
+        if (
+            clean_name
+            and clean_name not in result
+        ):
+            result.append(
+                clean_name
+            )
+
+    return result
+
+
+def same_workers(
+    workers_a: list[str],
+    workers_b: list[str]
+) -> bool:
+
+    a = {
+        worker.casefold()
+        for worker in normalize_names(
+            workers_a
+        )
+    }
+
+    b = {
+        worker.casefold()
+        for worker in normalize_names(
+            workers_b
+        )
+    }
+
+    return bool(a) and a == b
+
+
+def join_names(
+    names: list[str]
+) -> str:
+
+    clean_names = normalize_names(
+        names
+    )
 
     if not clean_names:
         return ""
@@ -62,7 +110,9 @@ def join_names(names: list[str]) -> str:
         )
 
     return (
-        ", ".join(clean_names[:-1])
+        ", ".join(
+            clean_names[:-1]
+        )
         + " y "
         + clean_names[-1]
     )
@@ -71,17 +121,32 @@ def join_names(names: list[str]) -> str:
 def format_materials(
     materials: list[str]
 ) -> str:
-    clean_materials = [
-        str(material).strip()
-        for material in materials
-        if str(material).strip()
-    ]
+
+    clean_materials = []
+
+    for material in materials:
+
+        clean_material = str(
+            material
+        ).strip()
+
+        if (
+            clean_material
+            and clean_material
+            not in clean_materials
+        ):
+            clean_materials.append(
+                clean_material
+            )
 
     if not clean_materials:
         return ""
 
     if len(clean_materials) == 1:
-        return clean_materials[0] + "."
+        return (
+            clean_materials[0]
+            + "."
+        )
 
     if len(clean_materials) == 2:
         return (
@@ -90,7 +155,9 @@ def format_materials(
         )
 
     return (
-        ", ".join(clean_materials[:-1])
+        ", ".join(
+            clean_materials[:-1]
+        )
         + " y "
         + clean_materials[-1]
         + "."
@@ -101,11 +168,14 @@ def add_section(
     lines: list[str],
     title: str,
     content: str | None
-):
+) -> None:
+
     if content is None:
         return
 
-    content = str(content).strip()
+    content = str(
+        content
+    ).strip()
 
     if not content:
         return
@@ -127,12 +197,14 @@ def build_final_report(
 
     lines = []
 
-    # ==============================
+    # ==========================================
     # FECHA
-    # ==============================
+    # ==========================================
 
     fecha = format_date(
-        result.get("fecha")
+        result.get(
+            "fecha"
+        )
     )
 
     if fecha:
@@ -142,29 +214,31 @@ def build_final_report(
             fecha
         )
 
-    # ==============================
+    # ==========================================
     # TRABAJADORES GENERALES
-    # ==============================
+    # ==========================================
 
-    trabajadores = result.get(
-        "trabajadores",
-        []
+    general_workers = normalize_names(
+        result.get(
+            "trabajadores",
+            []
+        )
     )
 
-    trabajadores_text = join_names(
-        trabajadores
+    general_workers_text = join_names(
+        general_workers
     )
 
-    if trabajadores_text:
+    if general_workers_text:
         add_section(
             lines,
             "Trabajadores",
-            trabajadores_text
+            general_workers_text
         )
 
-    # ==============================
+    # ==========================================
     # ACTIVIDADES
-    # ==============================
+    # ==========================================
 
     actividades = result.get(
         "actividades",
@@ -181,7 +255,9 @@ def build_final_report(
     ]
 
     multiple_activities = (
-        len(actividades_validas) > 1
+        len(
+            actividades_validas
+        ) > 1
     )
 
     for index, actividad in enumerate(
@@ -190,30 +266,71 @@ def build_final_report(
     ):
 
         if multiple_activities:
+
             lines.append(
                 f"Actividad {index}"
             )
 
             lines.append("")
 
-        # Trabajadores por actividad
-        activity_workers = actividad.get(
-            "trabajadores",
-            []
+        # ======================================
+        # TRABAJADORES DE LA ACTIVIDAD
+        # ======================================
+
+        activity_workers = normalize_names(
+            actividad.get(
+                "trabajadores",
+                []
+            )
         )
 
-        workers_text = join_names(
-            activity_workers
-        )
+        # Solo mostramos trabajadores dentro
+        # de la actividad si son distintos a
+        # los trabajadores generales.
+        #
+        # Ejemplo:
+        #
+        # General:
+        # Chele y Andy
+        #
+        # Actividad:
+        # Chele y Andy
+        #
+        # -> No se repite.
+        #
+        # Pero:
+        #
+        # General:
+        # Chele, Andy y Carlos
+        #
+        # Actividad:
+        # Andy
+        #
+        # -> Sí se muestra.
 
-        if multiple_activities and workers_text:
+        if (
+            multiple_activities
+            and activity_workers
+            and not same_workers(
+                activity_workers,
+                general_workers
+            )
+        ):
+
+            workers_text = join_names(
+                activity_workers
+            )
+
             add_section(
                 lines,
                 "Trabajadores",
                 workers_text
             )
 
-        # Área
+        # ======================================
+        # ÁREA
+        # ======================================
+
         add_section(
             lines,
             "Área",
@@ -222,7 +339,10 @@ def build_final_report(
             )
         )
 
-        # Equipo
+        # ======================================
+        # EQUIPO
+        # ======================================
+
         add_section(
             lines,
             "Equipo",
@@ -231,7 +351,10 @@ def build_final_report(
             )
         )
 
-        # Trabajo realizado
+        # ======================================
+        # TRABAJO REALIZADO
+        # ======================================
+
         add_section(
             lines,
             "Trabajo realizado",
@@ -240,7 +363,10 @@ def build_final_report(
             )
         )
 
-        # Falla
+        # ======================================
+        # FALLA
+        # ======================================
+
         add_section(
             lines,
             "Falla",
@@ -249,7 +375,10 @@ def build_final_report(
             )
         )
 
-        # Solución
+        # ======================================
+        # SOLUCIÓN
+        # ======================================
+
         add_section(
             lines,
             "Solución",
@@ -258,7 +387,10 @@ def build_final_report(
             )
         )
 
-        # Mantenimiento
+        # ======================================
+        # MANTENIMIENTO
+        # ======================================
+
         add_section(
             lines,
             "Mantenimiento",
@@ -267,24 +399,37 @@ def build_final_report(
             )
         )
 
-        # Materiales
+        # ======================================
+        # MATERIALES
+        # ======================================
+
         materials = actividad.get(
             "materiales",
             []
         )
+
+        if not isinstance(
+            materials,
+            list
+        ):
+            materials = []
 
         materials_text = format_materials(
             materials
         )
 
         if materials_text:
+
             add_section(
                 lines,
                 "Materiales",
                 materials_text
             )
 
-        # Pendiente
+        # ======================================
+        # PENDIENTE
+        # ======================================
+
         add_section(
             lines,
             "Pendiente",
@@ -293,7 +438,10 @@ def build_final_report(
             )
         )
 
-        # Estado
+        # ======================================
+        # ESTADO
+        # ======================================
+
         add_section(
             lines,
             "Estado",
@@ -302,7 +450,10 @@ def build_final_report(
             )
         )
 
-        # Observaciones
+        # ======================================
+        # OBSERVACIONES
+        # ======================================
+
         add_section(
             lines,
             "Observaciones",
@@ -311,8 +462,11 @@ def build_final_report(
             )
         )
 
-    # Quitar líneas vacías sobrantes
-    while lines and not lines[-1]:
+    # Eliminar líneas vacías finales.
+    while (
+        lines
+        and not lines[-1]
+    ):
         lines.pop()
 
     return "\n".join(
@@ -326,6 +480,7 @@ def generate_report(
 ) -> dict:
 
     if reference_date is None:
+
         reference_date = (
             get_nicaragua_date()
         )
@@ -337,39 +492,52 @@ FECHA DE REFERENCIA EN NICARAGUA:
 TRANSCRIPCIÓN:
 {transcription}
 
-Extraé únicamente la información respaldada por la transcripción.
+Extraé únicamente información respaldada por la transcripción.
 
-Recordá:
-- respetar autocorrecciones;
-- separar trabajos distintos;
+Prestá especial atención a:
+
+- autocorrecciones del hablante;
+- continuidad del sujeto;
+- qué trabajador realizó cada actividad;
+- trabajos diferentes mencionados dentro del mismo audio;
 - no confundir área con equipo;
 - conservar cantidades;
 - conservar pendientes completos;
-- no inventar soluciones ni resultados;
-- identificar qué trabajador realizó cada actividad cuando sea posible.
+- no inventar soluciones;
+- no inventar resultados;
+- no marcar equipos como operativos sin evidencia.
+
+Si una oración continúa hablando de los mismos trabajadores que la oración
+anterior y no aparece otro sujeto, mantené esos trabajadores en la nueva
+actividad.
 """
 
-    response = client.chat.completions.create(
-        model=REPORT_MODEL,
+    response = (
+        client
+        .chat
+        .completions
+        .create(
+            model=REPORT_MODEL,
 
-        messages=[
-            {
-                "role": "system",
-                "content": REPORT_SYSTEM_PROMPT
+            messages=[
+                {
+                    "role": "system",
+                    "content": REPORT_SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt
+                }
+            ],
+
+            response_format={
+                "type": "json_object"
             },
-            {
-                "role": "user",
-                "content": user_prompt
-            }
-        ],
 
-        response_format={
-            "type": "json_object"
-        },
+            reasoning_effort="medium",
 
-        reasoning_effort="medium",
-
-        temperature=0.0,
+            temperature=0.0,
+        )
     )
 
     content = (
@@ -380,45 +548,135 @@ Recordá:
     )
 
     if not content:
+
         raise RuntimeError(
             "Groq no devolvió contenido."
         )
 
     try:
+
         result = json.loads(
             content
         )
 
     except json.JSONDecodeError as error:
+
         raise RuntimeError(
             "Groq devolvió un JSON inválido."
         ) from error
 
-    # Asegurar estructura mínima
-    if not isinstance(
-        result.get("trabajadores"),
-        list
-    ):
-        result["trabajadores"] = []
+    # ==========================================
+    # VALIDAR TRABAJADORES
+    # ==========================================
 
     if not isinstance(
-        result.get("actividades"),
+        result.get(
+            "trabajadores"
+        ),
         list
     ):
-        result["actividades"] = []
+        result[
+            "trabajadores"
+        ] = []
 
-    # La fecha de referencia prevalece si
-    # el modelo por alguna razón no genera fecha.
-    if not result.get("fecha"):
-        result["fecha"] = (
-            reference_date.isoformat()
+    result[
+        "trabajadores"
+    ] = normalize_names(
+        result[
+            "trabajadores"
+        ]
+    )
+
+    # ==========================================
+    # VALIDAR ACTIVIDADES
+    # ==========================================
+
+    if not isinstance(
+        result.get(
+            "actividades"
+        ),
+        list
+    ):
+
+        result[
+            "actividades"
+        ] = []
+
+    valid_activities = []
+
+    for activity in result[
+        "actividades"
+    ]:
+
+        if not isinstance(
+            activity,
+            dict
+        ):
+            continue
+
+        workers = activity.get(
+            "trabajadores",
+            []
         )
 
-    # Crear el informe de manera determinística.
-    result["reporte_final"] = (
-        build_final_report(
-            result
+        if not isinstance(
+            workers,
+            list
+        ):
+            workers = []
+
+        activity[
+            "trabajadores"
+        ] = normalize_names(
+            workers
         )
+
+        materials = activity.get(
+            "materiales",
+            []
+        )
+
+        if not isinstance(
+            materials,
+            list
+        ):
+            materials = []
+
+        activity[
+            "materiales"
+        ] = materials
+
+        valid_activities.append(
+            activity
+        )
+
+    result[
+        "actividades"
+    ] = valid_activities
+
+    # ==========================================
+    # FECHA
+    # ==========================================
+
+    if not result.get(
+        "fecha"
+    ):
+
+        result[
+            "fecha"
+        ] = (
+            reference_date
+            .isoformat()
+        )
+
+    # ==========================================
+    # CONSTRUIR REPORTE
+    # ==========================================
+
+    result[
+        "reporte_final"
+    ] = build_final_report(
+        result
     )
 
     if not result[

@@ -112,6 +112,50 @@ Nunca completes el diagnóstico.
 
 
 ==================================================
+CONTINUIDAD DEL SUJETO
+==================================================
+
+Debés interpretar correctamente la continuidad del sujeto en el lenguaje oral.
+
+Si una persona o grupo de personas fue establecido como sujeto de una serie
+de acciones y después el hablante continúa utilizando verbos sin mencionar
+nuevamente sus nombres, mantené el mismo sujeto mientras no aparezca otro
+trabajador o exista una ruptura clara de contexto.
+
+Ejemplo:
+
+"Chele y Andy cambiaron dos contactores del elevador 6.
+Los motores solamente los revisaron."
+
+Actividad 1:
+trabajadores = ["Chele", "Andy"]
+
+Actividad 2:
+trabajadores = ["Chele", "Andy"]
+
+
+Ejemplo:
+
+"Chele y Carlos revisaron el elevador.
+Después encontraron un cable flojo y lo ajustaron."
+
+Las acciones de encontrar y ajustar continúan correspondiendo a
+Chele y Carlos.
+
+
+Pero:
+
+"Chele y Carlos repararon el elevador.
+Andy después instaló dos motores."
+
+La segunda actividad corresponde únicamente a Andy.
+
+
+No pierdas los trabajadores solamente porque sus nombres no se repitan
+en cada oración.
+
+
+==================================================
 TRABAJO REALIZADO Y SOLUCIÓN
 ==================================================
 
@@ -156,6 +200,8 @@ Solo afirma una solución cuando se menciona explícitamente que:
 
 - quedó funcionando;
 - volvió a funcionar;
+- quedó operativo;
+- se dejó trabajando;
 - se corrigió;
 - se reparó;
 - se solucionó;
@@ -191,6 +237,12 @@ Existe:
 1. una lista general de trabajadores del reporte;
 2. una lista de trabajadores para cada actividad.
 
+La lista general debe contener todos los trabajadores que participaron
+en al menos una actividad.
+
+Cada actividad debe contener solamente las personas que participaron
+en esa actividad, siempre que pueda determinarse.
+
 Ejemplo:
 
 "Chele reparó el elevador y Andy instaló dos motores."
@@ -205,16 +257,25 @@ Actividad 2:
 ["Andy"]
 
 
-Si una actividad fue realizada por varios trabajadores:
+Ejemplo:
 
-"Chele y Andy cambiaron dos contactores."
+"Chele y Andy cambiaron dos contactores y después revisaron los motores."
 
-Actividad:
+Trabajadores generales:
+["Chele", "Andy"]
+
+Actividad 1:
+["Chele", "Andy"]
+
+Actividad 2:
 ["Chele", "Andy"]
 
 
-No atribuyas una actividad a alguien si no puede determinarse con
-suficiente claridad.
+No atribuyas una actividad a alguien si la transcripción indica claramente
+que fue realizada por otra persona.
+
+No elimines trabajadores de una actividad únicamente porque sus nombres
+no sean repetidos en la oración siguiente si existe continuidad del sujeto.
 
 
 ==================================================
@@ -229,6 +290,8 @@ Ejemplos de ÁREA:
 - Trillo
 - Bodega
 - Taller
+- Beneficio húmedo
+- Empaque
 
 Ejemplos de EQUIPO:
 
@@ -238,11 +301,11 @@ Ejemplos de EQUIPO:
 - Horno 3
 - Tablero
 - Bomba
+- Compresor
 
 "ELEVADOR 6" NO ES UN ÁREA.
 
-Si solamente se menciona el Elevador 6 y no se menciona un área,
-entonces:
+Si solamente se menciona el Elevador 6 y no se menciona un área:
 
 area = null
 equipo = "Elevador 6"
@@ -404,6 +467,16 @@ Antes de responder, revisá cada afirmación.
 
 Si una afirmación no puede justificarse directamente con la transcripción,
 elimínala.
+
+Comprobá además:
+
+- que las autocorrecciones hayan sido respetadas;
+- que no se hayan mezclado actividades;
+- que los trabajadores se hayan propagado correctamente cuando exista
+  continuidad clara del sujeto;
+- que área y equipo no estén confundidos;
+- que inspección no se haya convertido en solución;
+- que un equipo no se marque como operativo sin evidencia.
 
 No intentes hacer el informe más completo inventando información.
 """
