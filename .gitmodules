@@ -1,0 +1,4 @@
+[submodule "finanzas"]
+	path = finanzas
+	url = https://github.com/kikaxxz/finanzas-personales.git
+	branch = main

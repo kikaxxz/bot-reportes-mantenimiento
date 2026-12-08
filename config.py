@@ -7,7 +7,6 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 
 TRANSCRIPTION_MODEL = "whisper-large-v3"
-FINANCE_TRANSCRIPTION_MODEL = "whisper-large-v3-turbo"
 REPORT_MODEL = "openai/gpt-oss-120b"
 
 _raw_ids = os.getenv("ALLOWED_TELEGRAM_IDS", "").strip()
