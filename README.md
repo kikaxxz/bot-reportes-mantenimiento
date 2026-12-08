@@ -3,6 +3,10 @@
 MVP de un bot de Telegram que recibe notas de voz, las transcribe y transforma
 en texto técnico seccionado y redactado en párrafos para informes de mantenimiento.
 
+El servidor Render también expone un gateway autenticado para Finanzas Personales: `/health` sigue disponible para el monitor; `/v1/transcribe` y `/v1/interpret` requieren `Authorization: Bearer <FINANCE_GATEWAY_TOKEN>`. El gateway no guarda audio, transcripciones ni propuestas financieras. El Worker de Finanzas valida la respuesta y escribe en D1 solo después de una confirmación explícita.
+
+Configura `FINANCE_GATEWAY_TOKEN` como secreto en Render y usa la URL de este servicio en el Worker de Finanzas. No lo agregues al repositorio. Activa Zero Data Retention en Groq antes de enviar información financiera real.
+
 ## Flujo
 
 1. Denis envía una nota de voz.
