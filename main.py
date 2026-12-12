@@ -1,6 +1,6 @@
 import os
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from telegram.ext import (
     Application,
@@ -9,6 +9,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
+from finanzas_gateway.http import FinanceGatewayMixin
 
 from config import TELEGRAM_BOT_TOKEN
 from bot.handlers import (
@@ -19,7 +20,7 @@ from bot.handlers import (
 )
 
 
-class HealthHandler(BaseHTTPRequestHandler):
+class HealthHandler(FinanceGatewayMixin, BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/health"):
@@ -50,7 +51,7 @@ def run_health_server():
         )
     )
 
-    server = HTTPServer(
+    server = ThreadingHTTPServer(
         ("0.0.0.0", port),
         HealthHandler
     )

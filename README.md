@@ -3,6 +3,12 @@
 MVP de un bot de Telegram que recibe notas de voz, las transcribe y transforma
 en texto técnico seccionado y redactado en párrafos para informes de mantenimiento.
 
+El servidor Render incorpora el paquete de Finanzas Personales desde el repositorio privado independiente `kikaxxz/finanzas-personales`, submódulo `finanzas` fijado a un commit. `pip install -r requirements.txt` instala `./finanzas/services/groq-ai`; `main.py` incorpora su mixin HTTP. La implementación y sus pruebas financieras pertenecen al otro repo. No se crea otra instancia ni otro cron.
+
+Render debe tener acceso de GitHub al submódulo privado. El comando de arranque sigue siendo `python main.py`; `/` y `/health` mantienen el ping existente y el bot de mantenimiento mantiene su polling. Las nuevas rutas `/v1/transcribe` y `/v1/interpret` requieren el secreto `FINANCE_GATEWAY_TOKEN` y `FINANCE_GROQ_ENABLED=true`. Sin activación responden 503; con token incorrecto, 401. Mantén `GROQ_API_KEY` del servicio y activa Zero Data Retention antes de enviar información financiera real. El módulo no tiene acceso a D1 ni guarda información financiera en JSONL.
+
+Para desarrollo: `git clone --recurse-submodules <repo>` o `git submodule update --init --recursive`, seguido de `pip install -r requirements.txt`. Cada actualización financiera se publica primero en su repo; luego se actualiza y confirma el commit del submódulo en este. Los pushes al repo financiero no despliegan automáticamente este servicio. Consulta `finanzas/services/groq-ai/README.md`.
+
 ## Flujo
 
 1. Denis envía una nota de voz.
